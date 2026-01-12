@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hiba 💗 Our Story</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:ital,wght@1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --main-pink: #ff758c; --soft-white: rgba(255, 255, 255, 0.9); }
+        
+        body, html { 
+            margin: 0; padding: 0; min-height: 100vh; 
+            font-family: 'Cairo', sans-serif; 
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%); 
+            display: flex; justify-content: center; align-items: center;
+            overflow-x: hidden; touch-action: none;
+        }
+
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0; animation: twinkle 3s infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 0.7; } }
+
+        .trail-text { 
+            position: fixed; pointer-events: none; font-size: 16px; z-index: 9999; 
+            font-weight: bold; color: white; white-space: nowrap;
+            text-shadow: 2px 2px 15px rgba(255, 117, 140, 1);
+            background: rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 25px;
+            animation: textAnim 1.5s ease-in-out forwards; 
+        }
+        @keyframes textAnim { 
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -60px) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -110px) scale(1.3); opacity: 0; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.25); 
+            backdrop-filter: blur(15px); 
+            padding: 40px; border-radius: 50px; 
+            text-align: center; border: 2px solid rgba(255, 255, 255, 0.4); 
+            width: 85%; max-width: 380px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        #main-content { display: none; text-align: center; width: 95%; max-width: 500px; z-index: 50; }
+
+        .message-glow { 
+            background: var(--soft-white); padding: 30px; border-radius: 40px; 
+            margin: 20px 0; font-size: 1.1rem; color: #444; opacity: 0;
+            display: none; transition: all 1.5s ease;
+            box-shadow: 0 10px 30px rgba(255, 117, 140, 0.3);
+            line-height: 1.6;
+        }
+        .message-glow.visible { opacity: 1; display: block; transform: translateY(0); }
+
+        .countdown-container {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            background: rgba(255, 255, 255, 0.3); padding: 20px;
+            border-radius: 35px; margin-top: 25px; border: 1px solid white;
+        }
+        .time-box { text-align: center; }
+        .time-val { font-size: 1.4rem; font-weight: bold; color: #4b0082; display: block; }
+        .time-label { font-size: 0.7rem; color: #666; font-weight: bold; }
+
+        #wheel { 
+            width: 230px; height: 230px; margin: 25px auto; border-radius: 50%; border: 6px solid white; 
+            transition: transform 3s cubic-bezier(0.15, 0, 0.15, 1); 
+            background: conic-gradient(#ff758c 0deg 90deg, #6c5ce7 90deg 180deg, #ff758c 180deg 270deg, #6c5ce7 270deg 360deg); 
+            box-shadow: 0 0 30px rgba(255, 117, 140, 0.5);
+        }
+
+        input { width: 90%; padding: 15px; margin: 12px 0; border-radius: 30px; border: none; text-align: center; outline: none; }
+        button { background: white; color: var(--main-pink); border: none; padding: 15px 40px; border-radius: 35px; cursor: pointer; font-weight: bold; margin: 15px 0; font-size: 1.1rem; }
+        
+        .poem-line { font-family: 'Amiri', serif; font-size: 1.3rem; color: #4b0082; margin: 12px 0; opacity: 0; animation: lineIn 1s forwards; font-weight: bold; }
+        @keyframes lineIn { from { filter: blur(5px); opacity: 0; } to { filter: blur(0); opacity: 1; } }
+    </style>
+</head>
+<body onpointermove="handlePointerMove(event)">
+
+    <div id="stars-container"></div>
+
+    <div id="login-screen" class="glass-panel">
+        <h2 style="color: white; font-family: 'Amiri';">Hiba's Secret Portal 💗</h2>
+        <input type="text" id="username" placeholder="إسم المستخدم">
+        <input type="password" id="password" placeholder="كلمة السر">
+        <button onclick="checkLogin()">فتح البوابة ✨</button>
+    </div>
+
+    <div id="main-content">
+        <div id="initial-timer" style="font-size: 6rem; color: white; font-weight: bold;"></div>
+
+        <div id="celebration-area" style="display:none;">
+            <div id="gift-stage">
+                <div id="gift" style="font-size: 100px; cursor: pointer;" onclick="openGift()">🎁</div>
+                <div id="cake-section" style="display:none;">
+                    <div style="font-size:100px;">🎂</div>
+                    <button onclick="blowCandles()">اطفئي الشموع ✨</button>
+                </div>
+            </div>
+
+            <div id="wheel-section" style="display:none;">
+                <h3 style="color: white; font-family: 'Amiri'; font-size: 2rem;">عجلة الأبيات الشعرية 🎡</h3>
+                <div id="wheel"></div>
+                <button id="spin-btn" onclick="spinToNextBatch()">إبرام العجلة ✨</button>
+                <div id="poem-board" style="display:none; background: rgba(255,255,255,0.2); padding: 20px; border-radius: 40px;"><div id="poem-lines"></div></div>
+            </div>
+
+            <div id="final-messages">
+                <div id="msg1" class="message-glow">"عيد ميلادك ليس مجرد يوم، بل هو اليوم الذي وُلدت فيه سعادتي، وكل عام وأنتِ نبضي الذي لا يهدأ 💗"</div>
+                <div id="msg2" class="message-glow">
+                    في يوم ميلادك، لا أحتفل فقط بعامٍ جديد من عمرك، بل أحتفل بوجودك في حياتي، 
+                    بضحكتك التي تُنير أيامي، وبقلبك الذي علّمني معنى الحب الحقيقي.
+                    كل لحظة معك هي هدية، وكل يوم بجانبك هو نعمة أحمد الله عليها.
+                    أتمنى لك سعادة لا تنتهي، وراحة تسكن قلبك، ونجاحًا يرافق خطواتك أينما ذهبتِ.
+                    أعدك أن أكون معك في الفرح قبل الحزن، وفي القوة قبل الضعف،
+                    وأن أبقى سندًا لك ما دامت الأيام تجمعنا.
+                    كل عام وأنتِ أقرب إلى قلبي، وأجمل في عيني، وأغلى ما أملك.
+                    دمتِ لي حياةً، ودام حبّنا نورًا لا ينطفئ.
+                </div>
+            </div>
+
+            <div id="final-stats" style="display:none; padding-bottom: 60px;">
+                <p style="color: white; font-weight: bold; margin-bottom: 5px;">قصتنا بدأت منذ:</p>
+                <div class="countdown-container">
+                    <div class="time-box"><span id="days" class="time-val">0</span><span class="time-label">يوم</span></div>
+                    <div class="time-box"><span id="hours" class="time-val">0</span><span class="time-label">ساعة</span></div>
+                    <div class="time-box"><span id="minutes" class="time-val">0</span><span class="time-label">دقيقة</span></div>
+                    <div class="time-box"><span id="seconds" class="time-val">0</span><span class="time-label">ثانية</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sc = document.getElementById('stars-container');
+        for (let i = 0; i < 40; i++) {
+            const s = document.createElement('div'); s.className = 'star';
+            s.style.width = s.style.height = Math.random() * 3 + 'px';
+            s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+            s.style.animationDelay = Math.random() * 3 + 's'; sc.appendChild(s);
+        }
+
+        let lastX = 0, lastY = 0;
+        function handlePointerMove(e) {
+            let x = e.clientX, y = e.clientY;
+            if (Math.hypot(x - lastX, y - lastY) > 15) {
+                const t = document.createElement('div'); t.className = 'trail-text';
+                t.innerHTML = 'I love you Hiba 💗'; t.style.left = x + 'px'; t.style.top = y + 'px';
+                document.body.appendChild(t); setTimeout(() => t.remove(), 1500); lastX = x; lastY = y;
+            }
+        }
+
+        function checkLogin() {
+            if(document.getElementById('username').value.toLowerCase()==='hiba' && document.getElementById('password').value==='hamid') {
+                document.getElementById('login-screen').style.display='none';
+                document.getElementById('main-content').style.display='block';
+                let c=3; const t=document.getElementById('initial-timer');
+                const i=setInterval(() => { t.innerText=c; c--; if(c<0){ clearInterval(i); t.style.display='none'; document.getElementById('celebration-area').style.display='block'; } }, 1000);
+            } else alert('خطأ! 🧐');
+        }
+
+        function openGift() { document.getElementById('gift').style.display='none'; document.getElementById('cake-section').style.display='block'; confetti({ particleCount: 150, spread: 70 }); }
+
+        function blowCandles() {
+            confetti({ particleCount: 200, spread: 100, origin: { y: 0.7 } });
+            document.getElementById('cake-section').style.opacity='0.5';
+            setTimeout(() => { document.getElementById('gift-stage').style.display='none'; document.getElementById('wheel-section').style.display='block'; }, 1000);
+        }
+
+        const poemLines = ["يا مَن إذا أقبلتِ أزهرَ خاطري", "وتناثرتْ في الروحِ كلُّ أماني", "جَمالُكِ ليسَ ملامحًا مرسومةً", "بل نَبضُ نورٍ سكنَ في وجداني", "رِقَّتُكِ نَسْمةُ فجرٍ هادئة", "تمشي على قلبي بلا استئذانِ", "أمّا صوتُكِ الحنونُ إذا سرى", "صارَ الدعاءَ، وصارَ لي أوطاني", "إن قلتِ حرفًا, ذابَ فيهِ تعبي", "وسكتَ الحزنُ العتيقُ بداني", "كأنّ صوتَكِ حينَ يلمسُ مسمعي", "يدُ سلامٍ فوقَ صدرٍ عاني"];
+        let currentLine = 0, rotation = 0;
+
+        function spinToNextBatch() {
+            rotation += 1080 + Math.random()*360; 
+            document.getElementById('wheel').style.transform = `rotate(${rotation}deg)`;
+            setTimeout(() => {
+                document.getElementById('poem-board').style.display = 'block';
+                for (let j = 0; j < 3; j++) {
+                    if (currentLine < poemLines.length) {
+                        const newLine = document.createElement('div'); newLine.className = 'poem-line';
+                        newLine.innerText = poemLines[currentLine]; document.getElementById('poem-lines').appendChild(newLine); currentLine++;
+                    }
+                }
+                if(currentLine >= poemLines.length) { document.getElementById('spin-btn').style.display = 'none'; setTimeout(showFinalMessages, 2000); }
+            }, 3000);
+        }
+
+        function showFinalMessages() {
+            document.getElementById('wheel-section').style.display='none';
+            const m1 = document.getElementById('msg1'); m1.style.display = 'block';
+            setTimeout(() => m1.classList.add('visible'), 100);
+            setTimeout(() => {
+                const m2 = document.getElementById('msg2'); m2.style.display = 'block';
+                setTimeout(() => m2.classList.add('visible'), 100);
+                document.getElementById('final-stats').style.display = 'block';
+                updateClock(); setInterval(updateClock, 1000);
+                document.body.style.overflowY = "auto";
+            }, 3000);
+        }
+
+        function updateClock() {
+            const diff = new Date() - new Date('2024-07-15T00:00:00');
+            document.getElementById('days').innerText = Math.floor(diff/86400000);
+            document.getElementById('hours').innerText = Math.floor((diff/3600000)%24);
+            document.getElementById('minutes').innerText = Math.floor((diff/60000)%60);
+            document.getElementById('seconds').innerText = Math.floor((diff/1000)%60);
+        }
+    </script>
+</body>
+</html>
